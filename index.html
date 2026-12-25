@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101523">
+<meta name="description" content="Un cube 3D à manipuler en autonomie ou en atelier. Six faces, deux sens, aucun compte.">
+<title>Atelier Cube · V2</title>
+<style>
+:root{color-scheme:dark;--bg:#101523;--text:#f7f9ff;--muted:#b1bdd4;--line:#313c53;--panel:#1a2234;--accent:#77ecd5;--deep:#092a28;--radius:15px;font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+button{color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-height:44px;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px}
+button:active:not(:disabled){transform:translateY(1px);filter:brightness(.91)}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.19);border-color:#637592}}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ffc368;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+b,strong,h1,h2,p{margin:0} [hidden]{display:none!important}
+.app{width:min(1100px,100%);margin:auto;padding:max(16px,env(safe-area-inset-top)) 28px max(16px,env(safe-area-inset-bottom))}
+header,.row,.stat,.tools,.brand,.mini{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:60px;margin-bottom:20px}
+h1{font-size:clamp(20px,3vw,26px);letter-spacing:-.055em;font-weight:760}
+.brand{gap:10px}
+.brand svg{height:36px;width:33px;stroke:none}
+.ver{padding:3px 6px;border-radius:6px;color:var(--accent);font:700 11px/1.2 ui-monospace,monospace;background:#193731}
+.tools button,.icon{min-width:44px;border-radius:13px;font-size:13px;padding:0 10px}
+button[aria-pressed=true]{color:var(--accent);border-color:#548b87;background:#153531}
+nav{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:20px}
+nav button{font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);border-radius:0;padding:0 25px 9px}
+nav button[aria-pressed=true]{border:0;border-bottom:3px solid var(--accent);background:none}
+.layout{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(350px,1fr);gap:24px;align-items:stretch}
+.visual{isolation:isolate;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:radial-gradient(ellipse at 48% 49%,#243752 0%,#192337 54%,#151d2f 84%);border-radius:22px;border:1px solid #2a384f}
+.visual:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#a6bbe828 1px, transparent 1px);background-size:21px 21px;mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 85%,transparent)}
+.stats{display:flex;align-items:center;gap:26px;padding:16px 21px 0}
+.stat{flex-direction:column;align-items:start;gap:0}
+.stat span{font-size:12px;color:var(--muted);font-weight:550}
+.stat b{font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+#home{margin-left:auto;background:#111a2b99}
+.space{position:relative;min-height:275px}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none;user-select:none;outline-offset:-4px!important}
+canvas:active{cursor:grabbing}
+.hint{display:flex;align-items:center;justify-content:center;gap:7px;min-height:29px;font-size:13px;color:var(--muted);padding:0 8px 18px;text-align:center}
+.hint svg{height:17px;width:17px}
+.side{padding:14px 0 8px;display:flex;flex-direction:column;gap:22px;justify-content:center;min-height:min(67vh,610px)}
+h2{font-size:21px;letter-spacing:-.035em;line-height:1.22}
+#info,.detail,dialog p{font-size:14px;color:var(--muted);margin:7px 0 0}
+#info{min-height:2.9em}
+.success #title{color:var(--accent)}
+#hintMove{min-height:40px;margin-top:8px;padding:0 13px;color:var(--accent);background:#143135;border-color:#30534e;font-size:14px}
+.legend{color:var(--muted);font-size:12.5px;font-weight:540;display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.legend svg{height:16px;width:16px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.key{flex-direction:column-reverse;font-size:21px;min-height:61px;gap:5px;line-height:1.05;position:relative;padding:0;border-radius:13px;font-weight:650}
+.key:before{content:"";width:20px;height:4px;background:var(--sticker);border-radius:10px}
+.key.suggest{box-shadow:0 0 0 2px var(--accent);color:var(--accent)}
+.history{display:flex;align-items:center;gap:6px;min-width:0;min-height:36px}
+.history span{background:#242f46;border:1px solid #344057;border-radius:7px;min-width:33px;height:32px;text-align:center;font:600 16px/30px ui-monospace,monospace}
+.history span:last-child{background:#1b3c40;color:var(--accent);border-color:#29565b}
+.history small{color:var(--muted);font-size:13px}
+.log{min-width:0}
+#undo{background:none;color:#dae4fb;min-height:40px;font-size:13px;padding:0 10px}
+.actions{display:grid;grid-template-columns:1fr auto;gap:9px}
+.actions button{font-size:15px;min-height:54px}
+.primary{background:var(--accent);color:var(--deep);border-color:transparent}
+#reset{padding:0 17px}
+footer{color:#93a4c4;text-align:center;margin:22px auto 0;font-size:12px}
+dialog{background:#1a2336;color:var(--text);border:1px solid #41506d;border-radius:22px;width:min(460px,94%);padding:22px;max-height:88dvh}
+dialog::backdrop{background:#070c18c7;backdrop-filter:blur(6px)}
+dialog p{margin:14px 0 0;line-height:1.55}
+dl{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 16px;font-size:14px}dt{font-weight:800}dd{margin:0}
+dl div{display:flex;align-items:center;gap:9px}dt{width:24px}
+@media(min-width:781px) and (min-height:880px){.app{padding-top:5vh}.side{gap:29px}}
+@media(max-width:780px){
+ .app{max-width:560px;padding: max(8px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+ header{height:45px;margin-bottom:8px}.tools{gap:5px}.brand{gap:7px}.brand svg{width:26px;height:30px}
+ .tools button,.icon{min-width:41px;min-height:41px;padding:0 7px}
+ nav{margin-bottom:11px;gap:0}nav button{flex:1;padding:0 0 4px;font-size:14px;min-height:41px}
+ .layout{display:flex;flex-direction:column;gap:12px}
+ .visual{height:clamp(265px,calc(100vh - 452px),500px);height:clamp(265px,calc(100svh - 452px),500px);border-radius:18px}
+ .space{min-height:0}.stats{padding:9px 13px 0;gap:20px}.stat b{font-size:20px}.stat span{font-size:11px}
+ .side{gap:12px;padding:0;min-height:0}
+ .hint{font-size:12px;padding:0 4px 7px}
+ h2{font-size:18px}#info{margin:3px 0 0;font-size:13px;min-height:0}
+ .legend{font-size:12px;margin:0 0 7px}.keys{gap:6px}.key{min-height:49px;gap:4px;font-size:19px;border-radius:11px}
+ .history{gap:4px}.history span{min-width:27px;font-size:14px}
+ .actions button{min-height:48px;font-size:14px}
+ footer{margin-top:14px;font-size:11px}
+}
+@media(max-width:370px){.ver{display:none}.app{padding-left:9px;padding-right:9px}.brand{gap:4px}.brand svg{width:21px}.tools{gap:3px}.tools button{min-width:37px}.history span{min-width:24px}#reset{padding:0 10px}}
+@media(orientation:landscape) and (max-height:550px) and (min-width:590px){
+ .app{padding:6px max(14px,env(safe-area-inset-right)) 9px max(14px,env(safe-area-inset-left));width:100%;max-width:1050px}
+ header{height:40px;margin:0 0 7px}.ver{display:none}h1{font-size:18px}.tools button{min-height:36px;min-width:36px;padding:0 7px}
+ nav{position:absolute;top:8px;left:50%;transform:translateX(-50%);margin:0;border:0}
+ nav button{min-height:37px;padding:0 9px;font-size:13px}
+ .layout{display:grid;grid-template-columns:1fr minmax(282px,45%);gap:13px}
+ .visual{height:auto;min-height:calc(100svh - 60px)}.space{min-height:152px}
+ .side{gap:7px;min-height:0;padding:0}.stats{padding:6px 12px 0}.hint{padding-bottom:6px;font-size:11px}
+ .stat b{font-size:17px} h2{font-size:16px}#info{min-height:0;font-size:12px;margin:2px 0}
+ .legend{font-size:11px;margin-bottom:4px}.keys{gap:5px}.key{min-height:42px;font-size:17px}
+ .actions button,#undo{min-height:37px;font-size:13px}
+ .history{gap:3px}.history span{min-width:23px;font-size:13px}
+ footer{display:none}
+}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.4 7.3"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-6 6 6 6M2 10h12q7 0 7 9"/></symbol>
+<symbol id="i-mix" viewBox="0 0 24 24"><path d="M3 6h2q3 0 6 5l2 3q2.5 4 5 4h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-6q1.5-2 4-2h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2"/><path d="M6 4q6-3 11 1m1 15q-6 3-11-1"/></symbol>
+</defs></svg>
+<div class="app">
+<header>
+ <div class="brand"><svg viewBox="0 0 32 36" aria-hidden="true"><path fill="#f3f5ff" d="M1 9 16 1l15 8-15 8Z"/><path fill="#6de6cd" d="M1 11l14 7.7V35L1 27Z"/><path fill="#ff826b" d="m31 11-14 7.7V35l14-8Z"/><path stroke="#101523" stroke-width="2" d="M8 15v16m-7-12 14 8M9 5l14 8v17m-14-17 14-8m-6 22 14-8"/></svg><h1>Atelier Cube</h1><span class="ver">V2</span></div>
+ <div class="tools">
+ <button id="pattern" aria-pressed="false" data-label="symbols"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+ <button id="lang" data-label="switch">EN</button>
+ <button id="help" data-label="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9c.4-4.1 7-3.3 6 .5-.4 1.4-3 1.6-3 4m0 3v.2"/></svg></button>
+ </div>
+</header>
+<nav aria-label="Mode"><button data-mode="free" aria-pressed="true" data-t="free">Libre</button><button data-mode="lesson" aria-pressed="false" data-t="lesson">Atelier</button><button data-mode="race" aria-pressed="false" data-t="race">Défi</button></nav>
+<main class="layout">
+ <section class="visual" aria-label="Cube">
+ <div class="stats">
+  <div class="stat"><span data-t="moves">Coups</span><b id="count">0</b></div>
+  <div class="stat" id="clock"><span data-t="time">Temps</span><b id="time">00:00</b></div>
+  <div class="stat" id="lessonCount" hidden><span data-t="level">Exercice</span><b id="number">1 / 3</b></div>
+  <button class="icon" id="home" data-label="home"><svg><use href="#i-orbit"/></svg></button>
+ </div>
+ <div class="space"><canvas id="cube" tabindex="0" role="img" aria-describedby="gesture"></canvas></div>
+ <p class="hint"><svg><use href="#i-orbit"/></svg><span id="gesture" data-t="drag">Glisse pour changer la vue</span></p>
+ </section>
+ <section class="side" aria-label="Actions">
+  <div id="status" role="status" aria-live="polite" aria-atomic="true"><h2 id="title"></h2><p id="info"></p><button id="hintMove" hidden></button></div>
+  <div><p class="legend"><svg viewBox="0 0 24 24"><path d="M21 5v6h-6m6 0a9 9 0 1 0-2 7"/></svg><span data-t="legend">Face choisie · 1er rang horaire, 2e rang inverse</span></p>
+   <div id="keys" class="keys"></div>
+  </div>
+  <div class="row"><div id="history" class="history"></div><button id="undo"><svg><use href="#i-undo"/></svg><span data-t="undo">Annuler</span></button></div>
+  <div class="actions">
+   <button id="primary" class="primary"><svg><use href="#i-mix"/></svg><span id="action">Mélanger</span></button>
+   <button id="reset"><svg><use href="#i-reset"/></svg><span data-t="reset">Repartir</span></button>
+  </div>
+ </section>
+</main>
+<footer data-t="foot">Atelier Cube · 3 × 3 × 3 · Sans compte · Hors connexion</footer>
+<noscript>Active JavaScript pour manipuler le cube. Enable JavaScript to play.</noscript>
+</div>
+<dialog id="guide">
+ <div class="row"><h2 data-t="help">Mode d’emploi</h2><button class="icon" id="close" data-label="close">✕</button></div>
+ <p data-t="p1"></p><dl id="faces"></dl><p data-t="p2"></p><p data-t="p3"></p><p data-t="p4"></p><p data-t="p5"></p>
+</dialog>
+<script id="engine">
+'use strict';
+// Each sticker has a centre on the integer lattice and an outward unit normal.
+// The camera never alters either of these vectors.
+const CubeCore = (() => {
+ const faces = {
+   L:[0,-1,'#ff9947'],R:[0,1,'#ff635c'],U:[1,1,'#f3f7ff'],
+   D:[1,-1,'#ffd44c'],F:[2,1,'#32dfb3'],B:[2,-1,'#539bff']
+ };
+ const names = Object.keys(faces);
+ function fresh(){
+   const data=[];
+   for (const f of names){
+     const [a,k]=faces[f];
+     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+       const p=[0,0,0],n=[0,0,0];
+       p[a]=n[a]=k;p[(a+1)%3]=i;p[(a+2)%3]=j;
+       data.push({f,p,n});
+     }
+   }
+   return data;
+ }
+ function spec(move){
+   if(!/^[LRUDFB]'?$/.test(move))throw Error('Invalid move');
+   const [a,k]=faces[move[0]];
+   return [a,k,move.length===1?-k:k];
+ }
+ function quarter(v,a,d){
+   const b=(a+1)%3,c=(a+2)%3,j=v[b];
+   v[b]=-d*v[c]||0;v[c]=d*j||0;
+ }
+ function turn(state,move){
+   const [a,k,d]=spec(move);
+   for(const s of state)if(s.p[a]===k){quarter(s.n,a,d);quarter(s.p,a,d)}
+   return state;
+ }
+ function solved(state){
+   const side=new Map();
+   for(const {n,f} of state){
+     const key=n.join();
+     if(side.has(key)&&side.get(key)!==f)return false;
+     side.set(key,f);
+   }
+   return side.size===6;
+ }
+ const inv=m=>m.length===1?m+"'":m[0];
+ function mix(length=20,random=Math.random){
+   let last=-1;const output=[];
+   while(output.length<length){
+     const options=names.filter(f=>faces[f][0]!==last);
+     const f=options[Math.floor(random()*options.length)];
+     last=faces[f][0];output.push(random()<0.5?f:inv(f));
+   }
+   return output;
+ }
+ function record(path,m){
+   if(path.length&&path.at(-1)===inv(m))path.pop();
+   else if(path.length>=2&&path.at(-1)===m&&path.at(-2)===m){
+     path.pop();path.pop();path.push(inv(m));
+   }else path.push(m);
+ }
+ class Session{
+   constructor(sequence=[]){
+     this.state=fresh();this.track=[];this.history=[];this.started=null;this.elapsed=0;this.won=false;
+     for(const m of sequence)this.setup(m);
+   }
+   setup(m){turn(this.state,m);record(this.track,m)}
+   tick(now){return this.started===null?this.elapsed:Math.max(0,now-this.started)}
+   play(m,now,undo=false){
+     spec(m);
+     if(this.won)throw Error('Round finished');
+     if(undo&&(!this.history.length||inv(this.history.at(-1))!==m))throw Error('Nothing to undo');
+     if(this.started===null)this.started=now;
+     this.setup(m);
+     if(undo)this.history.pop();else this.history.push(m);
+     if(solved(this.state)){this.elapsed=this.tick(now);this.started=null;this.won=true}
+   }
+   hint(){return this.track.length?inv(this.track.at(-1)):null}
+ }
+ return {faces,names,fresh,turn,solved,spec,inv,mix,Session};
+})();
+</script>
+<script id="renderer">
+'use strict';
+// Orthographic projection. Interpolate only the displayed layer during a turn.
+function drawCube(ctx,w,h,state,yaw,pitch,labels,animation){
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const scale=Math.min(w/5.24,h/5.38),mx=w/2,my=h*.493;
+ const layer=animation?CubeCore.spec(animation.move):null;
+ const angle=layer?animation.progress*layer[2]*Math.PI/2:0,ca=Math.cos(angle),sa=Math.sin(angle);
+ function view(v,moving){
+   const vec=v.slice();
+   if(moving){
+     const x=(layer[0]+1)%3,y=(layer[0]+2)%3;
+     vec[x]=ca*v[x]-sa*v[y];vec[y]=sa*v[x]+ca*v[y];
+   }
+   const [x,y,z]=vec,u=-x*sy+z*cy;
+   return [cy*x+sy*z,y*cp-u*sp,y*sp+u*cp];
+ }
+ function rounded(poly,rad){
+   ctx.beginPath();
+   for(let i=0;i<4;i++){
+     const a=poly[(i+3)%4],p=poly[i],b=poly[(i+1)%4];
+     const x=p[0]+(a[0]-p[0])*rad,y=p[1]+(a[1]-p[1])*rad;
+     if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+     ctx.quadraticCurveTo(p[0],p[1],p[0]+(b[0]-p[0])*rad,p[1]+(b[1]-p[1])*rad);
+   }
+   ctx.closePath();
+ }
+ function quad(center,dx,dy,size){
+   return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[
+     mx+scale*(center[0]+size*(dx[0]*i+dy[0]*j)),
+     my-scale*(center[1]+size*(dx[1]*i+dy[1]*j))]);
+ }
+ ctx.clearRect(0,0,w,h);
+ ctx.save();ctx.translate(mx,my+2.18*scale);ctx.scale(scale*2.35,scale*.37);
+ const shadow=ctx.createRadialGradient(0,0,.03,0,0,1);
+ shadow.addColorStop(0,'rgba(2,7,17,.64)');shadow.addColorStop(1,'rgba(2,7,17,0)');
+ ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ const axes=[[1,0,0],[0,1,0],[0,0,1]];
+ const quads=[];
+ // Two convex blocks share a cut plane. Paint the distant block first.
+ const nearLayer=layer && view(axes[layer[0]],false)[2]*layer[1]>0;
+ function add(p,n,f,moving,centerSticker=false){
+   const normal=view(n,moving);
+   if(normal[2]<.001)return;
+   const a=n.findIndex(v=>v!==0);
+   const dx=view(axes[(a+1)%3],moving),dy=view(axes[(a+2)%3],moving);
+   const center=view(p.map((v,i)=>v+.499*n[i]),moving);
+   quads.push({center,dx,dy,normal,f,centerSticker,order:layer && moving===nearLayer ? 1 : 0});
+ }
+ for(const s of state){
+   add(s.p,s.n,s.f,layer&&s.p[layer[0]]===layer[1],s.p.every((v,i)=>v===s.n[i]));
+ }
+ // Dark inner surfaces cover the cut between a moving layer and the fixed block.
+ if(layer){
+   const [a,k]=layer;
+   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+     const p=[0,0,0],n=[0,0,0];p[(a+1)%3]=i;p[(a+2)%3]=j;n[a]=k;
+     add(p,n,null,false);p[a]=k;n[a]=-k;add(p,n,null,true);
+   }
+ }
+ quads.sort((a,b)=>a.order-b.order||a.center[2]-b.center[2]);
+ for(const {center,dx,dy,normal,f,centerSticker} of quads){
+   rounded(quad(center,dx,dy,.502),.065);
+   ctx.fillStyle='#080e1b';ctx.fill();ctx.strokeStyle='#080e1b';ctx.lineWidth=Math.max(.65,scale*.009);ctx.stroke();
+   if(!f)continue;
+   const corners=quad(center,dx,dy,.453);
+   rounded(corners,.138);ctx.fillStyle=CubeCore.faces[f][2];ctx.fill();
+   const x=mx+scale*center[0],y=my-scale*center[1];
+   const glare=ctx.createLinearGradient(x-scale*.25,y-scale*.42,x+scale*.25,y+scale*.45);
+   glare.addColorStop(0,'rgba(255,255,255,.21)');glare.addColorStop(.6,'rgba(255,255,255,.015)');glare.addColorStop(1,'rgba(12,19,43,.13)');
+   ctx.fillStyle=glare;ctx.fill();
+   ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=scale*.014;ctx.stroke();
+   if((labels||centerSticker)&&normal[2]>.18){
+     ctx.save();ctx.translate(x,y);
+     const size=Math.max(7,scale*(centerSticker ? .38 : .255)*Math.min(1,normal[2]*2.1));
+     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#0c2032';
+     ctx.font='bold '+size+'px system-ui, sans-serif';ctx.fillText(f,0,0);ctx.restore();
+   }
+ }
+}
+</script>
+<script id="interface">
+'use strict';
+const $=id=>document.getElementById(id);
+const text={
+ fr:{
+  free:'Libre',lesson:'Atelier',race:'Défi',moves:'Coups',time:'Temps',level:'Exercice',home:'Recentrer la vue',
+  symbols:'Afficher les lettres sur toutes les cases',switch:'Switch to English',help:'Mode d’emploi',close:'Fermer',
+  drag:'Glisse pour changer la vue',legend:'1er rang horaire · 2e rang inverse',reset:'Repartir',undo:'Annuler',
+  foot:'Atelier Cube · 3 × 3 × 3 · Sans compte · Hors connexion',
+  p1:'Chaque lettre indique une face. Imagine que tu la regardes de face pour choisir le sens de rotation.',
+  p2:"R tourne la face droite d’un quart de tour horaire. R’ fait le chemin inverse. Trois R valent un R’. Les lettres des boutons restent fixes quand tu changes la vue.",
+  p3:'Glisse un doigt pour observer les faces. Le bouton orbite rétablit la vue initiale. Le bouton œil affiche la lettre de chaque couleur.',
+  p4:'En atelier, inverse les coups du mélange, du dernier au premier. L’indice suit ton parcours, sans chercher de raccourci. En défi, joue après le mélange. Le chrono démarre au premier coup et s’arrête quand les six faces sont uniformes.',
+  p5:'Clavier : L R U D F B pour les faces, Maj pour le sens inverse, flèches pour la vue, Z pour annuler. Repartir relance le mode. Changer de mode efface la partie.',
+  faces:['Gauche','Droite','Haut','Bas','Avant','Arrière'],cw:'sens horaire',ccw:'sens inverse',
+  ready:'À toi de jouer',start:'Choisis une face ou mélange le cube pour commencer.',playing:'Retrouve les six couleurs',playinfo:'Le but est d’obtenir une seule couleur par face.',
+  challenge:'Prêt pour le défi ?',challengeInfo:'Mélange le cube en 20 coups. Le premier mouvement joué lance le chrono.',
+  shuffle:'Mélanger',busy:'Mélange en cours…',busyInfo:'Les commandes reviennent dès que le cube est prêt.',
+  raceStart:'Lance-toi !',raceInfo:'Tourne une face pour démarrer le chrono.',empty:'Aucun coup',log:'Derniers coups',
+  won:'Cube résolu !',done:'Bravo, les six faces sont uniformes.',again:'Rejouer',next:'Exercice suivant',
+  exercise:['Un geste à inverser','Le dernier geste d’abord','Une séquence à défaire'],sequence:'Mélange de départ',tip:'Indice',solution:'Joue',repeat:'Refaire',restart:'Recommencer',
+  steps:'Coups joués',mint:'Temps final',look:'Cube 3D. Faces visibles',hintUndo:'Annuler le dernier coup',resetLabel:'Réinitialiser la partie et la vue'
+ },
+ en:{
+  free:'Free play',lesson:'Workshop',race:'Challenge',moves:'Moves',time:'Time',level:'Exercise',home:'Reset the view',
+  symbols:'Show letters on every sticker',switch:'Passer au français',help:'How to play',close:'Close',
+  drag:'Drag to change the view',legend:'Top row clockwise · Bottom row counterclockwise',reset:'Reset',undo:'Undo',
+  foot:'Atelier Cube · 3 × 3 × 3 · No account · Works offline',
+  p1:'Each letter identifies a face. Imagine looking straight at that face to choose the direction.',
+  p2:"R turns the right face clockwise by a quarter turn. R’ reverses it. Three R moves equal one R’. Face labels stay fixed as you move the view.",
+  p3:'Drag to look around. The orbit button restores the original view. The eye button labels each colour with a letter.',
+  p4:'In a workshop, undo the scramble from last move to first. Hints retrace your path without looking for shortcuts. In a challenge, start after the shuffle. The clock starts on your first move and stops when each face is a single colour.',
+  p5:'Keyboard: L R U D F B to turn, Shift for inverse turns, arrows to look around, Z to undo. Reset restarts the mode. Switching modes ends the round.',
+  faces:['Left','Right','Up','Down','Front','Back'],cw:'clockwise',ccw:'counterclockwise',
+  ready:'Your turn',start:'Pick a face or shuffle the cube to get started.',playing:'Restore the colours',playinfo:'Aim for one colour on each face.',
+  challenge:'Ready for a challenge?',challengeInfo:'Shuffle with 20 moves. The first turn starts the timer.',
+  shuffle:'Shuffle',busy:'Shuffling…',busyInfo:'Controls will return when the cube is ready.',
+  raceStart:'Go for it!',raceInfo:'Turn a face to start the clock.',empty:'No moves yet',log:'Recent moves',
+  won:'Cube solved!',done:'Well done. Every face has one colour.',again:'Play again',next:'Next exercise',
+  exercise:['Reverse one move','Last move first','Undo the sequence'],sequence:'Initial moves',tip:'Hint',solution:'Play',repeat:'Try again',restart:'Start over',
+  steps:'Moves',mint:'Final time',look:'3D cube. Visible faces',hintUndo:'Undo the last turn',resetLabel:'Reset the round and view'
+ }
+};
+const {names,faces,inv,Session,mix}=CubeCore;
+const lessons=[['R'],['R','U'],['F','R',"U'",'L','D']];
+const canvas=$('cube'),ctx=canvas.getContext('2d');
+const modeButtons=[...document.querySelectorAll('[data-mode]')];
+const keys=[],motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let lang='fr',mode='free',level=0,labels=false,revealed=false,session=new Session(),ready=true;
+let w=0,h=0,yaw=-.62,pitch=.48,active=null,drag=null,flipping=false,shuffling=false,epoch=0,clockId=0;
+const t=key=>text[lang][key], pretty=m=>m.replace("'","’");
+function paint(){
+ if(w&&h)drawCube(ctx,w,h,session.state,yaw,pitch,labels,active);
+}
+function setViewLabel(){
+ const nx=-Math.sin(yaw)*Math.cos(pitch),nz=Math.cos(yaw)*Math.cos(pitch),ny=Math.sin(pitch);
+ const vis=names.filter(f=>{const [a,k]=faces[f];return [nx,ny,nz][a]*k>.001});
+ canvas.setAttribute('aria-label',t('look')+' · '+vis.join(' '));
+}
+function resize(){
+ const box=canvas.getBoundingClientRect();
+ w=box.width;h=box.height;if(!w||!h)return;
+ const d=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+ ctx.setTransform(d,0,0,d,0,0);paint();
+}
+function resetView(){yaw=-.62;pitch=.48;drag=null;paint();setViewLabel()}
+function changeView(dx,dy){
+ yaw+=dx;pitch=Math.max(-1.55,Math.min(1.55,pitch+dy));paint();
+}
+function clock(){
+ const sec=Math.floor(session.tick(performance.now())/1000);
+ $('time').textContent=[Math.floor(sec/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function updateClock(){
+ clearInterval(clockId);clock();
+ if(mode!=='lesson'&&session.started!==null)clockId=setInterval(clock,200);
+}
+function buildKeys(){
+ for(const prime of [false,true])for(const f of names){
+   const m=prime?inv(f):f;
+   const key=document.createElement('button');key.className='key';
+   key.textContent=pretty(m);key.style.setProperty('--sticker',faces[f][2]);
+   key.onclick=()=>move(m);$('keys').append(key);keys.push({key,m});
+ }
+}
+function translate(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));
+ document.querySelectorAll('[data-label]').forEach(x=>{x.title=t(x.dataset.label);x.setAttribute('aria-label',x.title)});
+ $('lang').textContent=lang==='fr'?'EN':'FR';
+ $('undo').title=t('hintUndo');$('reset').title=t('resetLabel');
+ $('faces').replaceChildren();
+ names.forEach((f,i)=>{
+   const pair=document.createElement('div'),name=document.createElement('dt'),desc=document.createElement('dd');
+   name.textContent=f;name.style.color=faces[f][2];desc.textContent=t('faces')[i];
+   pair.append(name,desc);$('faces').append(pair);
+ });
+ for(const {key,m} of keys){
+   key.title=t('faces')[names.indexOf(m[0])]+' · '+t(m.length>1?'ccw':'cw');
+   key.setAttribute('aria-label',pretty(m)+' · '+key.title);
+ }
+ setViewLabel();refresh();
+}
+function refresh(){
+ const won=session.won,lesson=mode==='lesson',n=session.history.length;
+ const block=flipping||shuffling||won||!ready;
+ const hint=session.hint();
+ for(const x of modeButtons)x.setAttribute('aria-pressed',String(x.dataset.mode===mode));
+ for(const {key,m} of keys){
+   key.disabled=block;key.classList.toggle('suggest',lesson&&revealed&&hint===m&&!won);
+ }
+ $('count').textContent=n;$('clock').hidden=lesson;$('lessonCount').hidden=!lesson;$('number').textContent=(level+1)+' / '+lessons.length;
+ $('status').classList.toggle('success',won);
+ $('undo').disabled=block||!n;$('primary').disabled=flipping||shuffling;
+ $('hintMove').hidden=!lesson||won||!hint;
+ $('hintMove').disabled=block;$('hintMove').textContent=revealed&&hint?t('solution')+' '+pretty(hint):t('tip');
+ let title=t('ready'),info=t('start'),action=t('shuffle');
+ if(shuffling){title=t('busy');info=t('busyInfo')}
+ else if(won){
+   title=t('won');info=lesson?t('done'):t('steps')+' · '+n+'     /     '+t('mint')+' · '+$('time').textContent;
+   action=lesson?(level===lessons.length-1?t('restart'):t('next')):t('again');
+ }else if(lesson){
+   title=t('exercise')[level];info=t('sequence')+' · '+lessons[level].map(pretty).join('   ');action=t('repeat');
+ }else if(mode==='race'&&!ready){title=t('challenge');info=t('challengeInfo')}
+ else if(n){title=t('playing');info=t('playinfo')}
+ else if(session.track.length){title=t('raceStart');info=t('raceInfo')}
+ $('title').textContent=title;$('info').textContent=info;$('action').textContent=action;
+ $('history').replaceChildren();
+ $('history').setAttribute('aria-label',t('log'));
+ if(!n){const empty=document.createElement('small');empty.textContent=t('empty');$('history').append(empty)}
+ for(const m of session.history.slice(-6)){
+   const tile=document.createElement('span');tile.textContent=pretty(m);$('history').append(tile);
+ }
+}
+function begin(){
+ epoch++;active=null;shuffling=flipping=revealed=false;ready=mode!=='race';
+ session=new Session(mode==='lesson'?lessons[level]:[]);resetView();updateClock();refresh();
+}
+function animate(m,ms,roundId,done){
+ const start=performance.now();
+ function frame(now){
+   if(roundId!==epoch)return;
+   const f=motion.matches?1:Math.min(1,Math.max(0,(now-start)/ms));
+   if(f<1){active={move:m,progress:f*f*(3-2*f)};paint();requestAnimationFrame(frame)}
+   else {active=null;done()}
+ }
+ requestAnimationFrame(frame);
+}
+function move(m,undo=false){
+ if(shuffling||flipping||session.won||!ready)return;
+ const touchTime=performance.now();
+ flipping=true;revealed=false;refresh();
+ animate(m,160,epoch,()=>{
+   session.play(m,touchTime,undo);flipping=false;updateClock();paint();refresh();
+ });
+}
+function undo(){if(session.history.length)move(inv(session.history.at(-1)),true)}
+function shuffle(){
+ if(flipping||shuffling)return;
+ begin();const roundId=epoch;shuffling=true;ready=false;refresh();
+ const sequence=mix(mode==='race'?20:12);
+ // Avoid a solved starting state even in the improbable case of an identity sequence.
+ if(CubeCore.solved(new Session(sequence).state))sequence[sequence.length-1]=inv(sequence.at(-1));
+ function next(){
+   if(roundId!==epoch)return;
+   if(!sequence.length){shuffling=false;ready=true;paint();refresh();return}
+   const m=sequence.shift();
+   if(motion.matches){session.setup(m);next();return}
+   animate(m,70,roundId,()=>{session.setup(m);paint();next()});
+ }
+ next();
+}
+$('primary').onclick=()=>{
+ if(mode!=='lesson'){shuffle();return}
+ if(session.won)level=(level+1)%lessons.length;
+ begin();
+};
+$('undo').onclick=undo;$('reset').onclick=begin;$('home').onclick=resetView;
+$('hintMove').onclick=()=>{revealed=!revealed;refresh()};
+$('pattern').onclick=()=>{labels=!labels;$('pattern').setAttribute('aria-pressed',String(labels));paint()};
+$('lang').onclick=()=>{lang=lang==='fr'?'en':'fr';translate()};
+$('help').onclick=()=>$('guide').showModal();$('close').onclick=()=>$('guide').close();
+modeButtons.forEach(x=>x.onclick=()=>{if(mode===x.dataset.mode)return;mode=x.dataset.mode;level=0;begin()});
+canvas.addEventListener('pointerdown',e=>{
+ if(drag||e.button!==0)return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ changeView((e.clientX-drag.x)*.011,(e.clientY-drag.y)*.011);drag.x=e.clientX;drag.y=e.clientY;
+});
+for(const k of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(k,e=>{
+ if(drag&&e.pointerId===drag.id){drag=null;setViewLabel()}
+});
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||$('guide').open)return;
+ const directions={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,-.16],ArrowDown:[0,.16]};
+ if(Object.hasOwn(directions,e.key)){e.preventDefault();changeView(...directions[e.key]);setViewLabel();return}
+ if(e.repeat)return;
+ const k=e.key.toUpperCase();
+ if(names.includes(k))move(e.shiftKey?inv(k):k);
+ else if(k==='Z')undo();
+});
+buildKeys();translate();resize();
+window.addEventListener('resize',resize);
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
+</script>
+</body>
+</html>
