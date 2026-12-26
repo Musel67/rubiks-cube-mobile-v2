@@ -12,7 +12,17 @@ Créer une branche dédiée, limiter la modification à un sujet et préciser so
 
 Joindre à la pull request une description du changement et des vérifications réellement effectuées. Indiquer clairement les navigateurs non testés. Ne soumettre que des contenus dont le partage sous la licence du projet est permis.
 
-## Vérifications manuelles
+## Tester le tutoriel sur téléphone
+
+Essayer en portrait et en paysage, dans Safari sur iPhone et Chrome sur Android si possible. Indiquer les combinaisons réellement testées.
+
+- Ouvrir **Tutoriel**. Un simple tapotement ne valide aucune étape. Glisser puis recentrer. Le compteur doit toujours indiquer zéro.
+- À la troisième étape, essayer **L**, puis **R’**. Le premier message doit parler de la face et le second du sens. Vérifier que le cube reste intact.
+- Toucher **Voir le geste**, attendre le retour du cube puis jouer **R**. Toucher **Annuler**. Le tutoriel doit revenir à la troisième étape, sans message de victoire.
+- Jouer **R U**, demander un **Indice** et passer en anglais. La touche **U’** doit rester indiquée. Terminer avec **U’ R’** et vérifier le passage au premier exercice de l’atelier.
+- Vérifier que **Repartir** interrompt une démonstration et que les autres modes restent utilisables. Refaire le parcours au clavier et avec la réduction des animations activée.
+
+## Autres vérifications manuelles
 
 - Ouvrir la page sans réseau et contrôler le cube, les commandes, les aides et les deux langues.
 - Glisser en diagonale puis appuyer quatre fois sur R. Vérifier l’alignement et répéter avec les autres faces.
@@ -26,5 +36,7 @@ Joindre à la pull request une description du changement et des vérifications r
 Share anonymous classroom feedback, translations, accessibility suggestions and reproducible bug reports. Include device, browser, mode, exact steps and expected behaviour. Never include personal data or secrets.
 
 Work on a focused branch, include a regression test when changing logic and run `node --test tests.cjs` with Node.js 20+. Keep the page self-contained. In your pull request, list the devices actually tested and any remaining limitations.
+
+In **Tutorial**, check that dragging and recentering leave the count at zero. Try **L** and **R’** at the first turn and compare the two messages. Preview **R**, play it, then undo it. Step 3 should return. Play **R U**, reveal the hint, switch languages and finish with **U’ R’**. Check the transition to Workshop. Restart during a preview and repeat with reduced motion.
 
 Check offline loading, drag followed by four identical turns, rapid shuffle and reset, start and stop timing, workshop hints after a mistake, keyboard controls, zoom, labels and both screen orientations. Only contribute work that you can share under the project license.

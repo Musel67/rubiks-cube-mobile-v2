@@ -1,18 +1,28 @@
-# Atelier Cube · V2
+# Atelier Cube · V2.1
 
 **Un cube interactif à explorer seul ou à deux.** Un navigateur récent suffit pour jouer, même sans connexion. L’interface et les consignes existent en français et en anglais.
 
-[English](#english) · [Fiche pour un atelier de 15 minutes](ATELIER.md) · [Contribuer](CONTRIBUTING.md)
+[Jouer en ligne](https://musel67.github.io/rubiks-cube-mobile-v2/) · [Démarrer le tutoriel](https://musel67.github.io/rubiks-cube-mobile-v2/#tutoriel) · [English](#english)
+
+[Fiche pour un atelier de 15 minutes](ATELIER.md) · [Contribuer](CONTRIBUTING.md)
 
 ![Le cube part de son état résolu. Après R puis U, les coups inverses U’ puis R’ rétablissent le cube.](apercu.png)
 
-## Premier essai
+## Premier essai avec le tutoriel
 
-Télécharger les fichiers du projet, extraire le ZIP puis ouvrir **index.html** dans un navigateur. Sur mobile, utiliser un navigateur capable d’exécuter JavaScript, ou ouvrir la page depuis un serveur web. Certaines visionneuses de fichiers affichent seulement un aperçu.
+Sur téléphone, ouvrir le lien du jeu dans un navigateur. Pour jouer hors connexion, extraire le ZIP et ouvrir **index.html** dans un navigateur qui exécute JavaScript. Certaines visionneuses de fichiers affichent seulement un aperçu.
 
-1. En mode **Libre**, appuyer sur **R** puis **U**.
-2. Faire glisser le doigt ou la souris. L’angle change et les lettres restent liées aux mêmes faces.
-3. Appuyer sur **U’** puis **R’**. Les six faces retrouvent leur couleur de départ.
+Le jeu s’ouvre en mode **Libre**. Choisir **Tutoriel** pour découvrir six étapes sans chronomètre. Le lien direct ouvre cet onglet sur les sites qui hébergent la V2.1.
+
+1. Glisser sur le cube ou toucher **Tourner la vue**, puis **Recentrer**. Le compteur reste à zéro.
+2. Observer la flèche et toucher **R**, puis **U**. **Voir le geste** montre la rotation et revient au point de départ sans ajouter de coup.
+3. Retrouver les deux rotations inverses en commençant par la dernière. Le bouton **Indice** révèle la touche attendue. Une erreur de face ou de sens laisse le cube en place.
+
+Pour refaire le parcours, toucher **Repartir**. Pour vérifier ce qu’on a appris, choisir **Passer à l’atelier** ou refaire **R U U’ R’** en mode **Libre**.
+
+## Autres modes
+
+**Libre** permet de choisir les rotations et de mélanger le cube.
 
 **Atelier** propose trois exercices à difficulté progressive. Le bouton **Indice** indique le prochain coup pour remonter le chemin déjà parcouru. Une erreur peut donc être défaite. Le programme ne recherche pas une solution optimale.
 
@@ -37,6 +47,8 @@ La page ne charge aucune bibliothèque distante. Elle ne contient ni suivi de na
 
 Les blocs de script de la page sont identifiés par `engine`, `renderer` et `interface`. Le moteur expose notamment `CubeCore.fresh()`, `CubeCore.turn(state, "R")` et `CubeCore.solved(state)`. La rotation modifie l’état fourni.
 
+Le mode guidé utilise `CubeCore.Tutorial`. Les deux premières étapes portent sur la vue. Les quatre suivantes comptent les coups validés. Les démonstrations modifient seulement le rendu. Au chargement, `#tutoriel` ouvre le parcours en français et `#tutorial` en anglais.
+
 Pour exécuter les tests avec Node.js 20 ou plus récent, lancer `node --test tests.cjs`. Aucun paquet à installer. Les tests de commandes utilisent une horloge et une interface simulées. Les vérifications sur appareils réels sont décrites dans [le guide de contribution](CONTRIBUTING.md).
 
 ## Prochains essais
@@ -49,7 +61,9 @@ Pour exécuter les tests avec Node.js 20 ou plus récent, lancer `node --test te
 
 **Atelier Cube** is a bilingual 3D puzzle for solo practice and short workshops. Extract the archive and open **index.html** in a modern browser. All rendering and game logic run locally. No account, external library or internet connection is needed once the file is on your device. Some mobile file viewers disable scripts. Use a browser or a web server instead. Select **EN** to switch languages.
 
-Try **R U** followed by **U’ R’**. Drag to change the view, use the eye icon to label every sticker, and use the orbit icon to centre the view. A letter turns the corresponding face clockwise when looking directly at it. An apostrophe reverses the turn. Use **Shift** for inverse moves, **Z** for undo and the arrow keys to rotate the view.
+[Start the tutorial in English](https://musel67.github.io/rubiks-cube-mobile-v2/#tutorial) on the v2.1 site or choose **Tutorial** in your local copy. The six steps are untimed. Rotate the view, recenter, follow the arrows for **R** and **U**, then reverse the two turns in the correct order. **Show me** previews a turn without changing the puzzle. **Hint** reveals the next inverse move. A wrong choice gives feedback without adding a move. Select **Try Workshop** to continue.
+
+In **Free play**, try **R U** followed by **U’ R’**. Drag to change the view, use the eye icon to label every sticker, and use the orbit icon to centre the view. A letter turns the corresponding face clockwise when looking directly at it. An apostrophe reverses the turn. Use **Shift** for inverse moves, **Z** for undo and the arrow keys to rotate the view.
 
 **Free play** supports manual turns and shuffling. **Workshop** offers three exercises with hints that retrace the scramble and your moves. **Challenge** starts the clock on the first move after a 20-turn scramble and stops on a solved cube. Switching modes or resetting clears the round.
 
